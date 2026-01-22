@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Library Management System</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #eef2f3;
+    }
+
+    header {
+        background: url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f') center/cover;
+        color: white;
+        text-align: center;
+        padding: 50px 20px;
+    }
+
+    header h1 {
+        background: rgba(0,0,0,0.6);
+        display: inline-block;
+        padding: 10px 20px;
+        border-radius: 5px;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 30px auto;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        text-align: center;
+    }
+
+    .form-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    input {
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        padding: 10px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #0056b3;
+    }
+
+    .book-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .book-card {
+        background: #f9f9f9;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 0 5px rgba(0,0,0,0.1);
+    }
+
+    .book-card img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        border-radius: 5px;
+    }
+
+    .book-card h4 {
+        margin: 10px 0 5px;
+    }
+
+    .delete-btn {
+        background: red;
+        margin-top: 10px;
+    }
+
+    .delete-btn:hover {
+        background: darkred;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Library Management System</h1>
+</header>
+
+<div class="container">
+    <h2>Add New Book</h2>
+
+    <div class="form-group">
+        <input type="text" id="bookName" placeholder="Book Name">
+        <input type="text" id="authorName" placeholder="Author Name">
+        <input type="text" id="bookId" placeholder="Book ID">
+        <input type="text" id="bookImage" placeholder="Book Image URL">
+    </div>
+
+    <button onclick="addBook()">Add Book</button>
+
+    <h2>Available Books</h2>
+    <div class="book-list" id="bookList"></div>
+</div>
+
+<script>
+    let books = JSON.parse(localStorage.getItem("libraryBooks")) || [];
+
+    function displayBooks() {
+        const bookList = document.getElementById("bookList");
+        bookList.innerHTML = "";
+
+        books.forEach((book, index) => {
+            bookList.innerHTML += `
+                <div class="book-card">
+                    <img src="${book.image}" alt="Book Image">
+                    <h4>${book.name}</h4>
+                    <p><strong>Author:</strong> ${book.author}</p>
+                    <p><strong>ID:</strong> ${book.id}</p>
+                    <button class="delete-btn" onclick="deleteBook(${index})">Delete</button>
+                </div>
+            `;
+        });
+    }
+
+    function addBook() {
+        const name = document.getElementById("bookName").value;
+        const author = document.getElementById("authorName").value;
+        const id = document.getElementById("bookId").value;
+        const image = document.getElementById("bookImage").value || 
+        "https://images.unsplash.com/photo-1544947950-fa07a98d237f";
+
+        if (name === "" || author === "" || id === "") {
+            alert("Please fill all required fields");
+            return;
+        }
+
+        books.push({ name, author, id, image });
+        localStorage.setItem("libraryBooks", JSON.stringify(books));
+
+        document.getElementById("bookName").value = "";
+        document.getElementById("authorName").value = "";
+        document.getElementById("bookId").value = "";
+        document.getElementById("bookImage").value = "";
+
+        displayBooks();
+    }
+
+    function deleteBook(index) {
+        books.splice(index, 1);
+        localStorage.setItem("libraryBooks", JSON.stringify(books));
+        displayBooks();
+    }
+
+    displayBooks();
+</script>
+
+</body>
+</html>
